@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital MVP</title>
+<meta name="claude:search" content="Protótipo de sistema hospitalar com prontuário único: recepção, triagem com classificação de risco, consulta médica com receita, exames e atestado, farmácia com estoque, internação com mapa de leitos e um app de celular para o paciente e a família acompanharem os remédios. Telas claras em azul e branco, com dados de exemplo.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0e1420);--card:light-dark(#ffffff,#172033);--ink:light-dark(#121826,#e8edf6);--mute:light-dark(#4b5567,#a9b3c6);--line:light-dark(#dde3ec,#2a3650);--pri:light-dark(#0a4fd6,#6ea0ff);--pri-ink:#fff;--ok:light-dark(#137a3d,#4ad583);--okbg:light-dark(#e3f6ea,#123323);--bad:light-dark(#b42318,#ff7b6e);--badbg:light-dark(#fdecea,#3a1714);--warn:light-dark(#9a5b00,#ffbf4d);--warnbg:light-dark(#fff3dc,#3a2a0c);--top:#0a2b6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff;padding:14px 20px 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;max-width:1240px;margin:0 auto}
+.brand h1{font-size:24px;font-weight:800}
+.brand small{display:block;font-size:13px;color:#c9d6f2;font-weight:500}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.who select{background:#13397f;border:1px solid #3d63ad;color:#fff;border-radius:10px;padding:8px 10px;min-height:44px}
+nav{max-width:1240px;margin:12px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#d7e2f8;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:20px}.card h3{font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.f{display:flex;flex-direction:column;gap:5px;flex:1 1 160px}
+.f label{font-size:14px;font-weight:600;color:var(--mute)}
+input,select,textarea{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:46px;font-weight:700;background:var(--pri);color:var(--pri-ink)}
+.btn.sec{background:transparent;color:var(--pri);border:2px solid var(--line)}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mute{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.alert{border-radius:12px;padding:12px 14px;font-weight:600;border:2px solid}
+.alert.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.alert.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.alert.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.alert.info{background:light-dark(#eaf1ff,#14233f);color:var(--pri);border-color:var(--pri)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.risk{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.25)}
+.kpi{font-size:36px;font-weight:800;line-height:1}
+.sign{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:8px}
+.empty{color:var(--mute);padding:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.riskpick button{flex:1 1 90px;border:2px solid transparent;border-radius:10px;min-height:46px;font-weight:700}
+.riskpick button.sel{outline:3px solid var(--ink);outline-offset:2px}
+.beds{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.bed{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card);text-align:left;min-height:96px}
+.bed.occ{border-color:var(--pri)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:15px}th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+</style>
+<header>
+  <div class="brand">
+    <div><h1>Prontuário Único</h1><small>MVP de sistema hospitalar · um prontuário que passa por todos os setores</small></div>
+    <div class="who"></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"><p class="mute">Carregando…</p></main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(5,12,28,.6);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:10}
+#modal.open{display:flex}
+.sheet{background:#fff;color:#111;border-radius:14px;max-width:760px;width:100%;padding:28px;font-size:15px}
+.doc h2{font-size:22px;margin-bottom:4px}.doc .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px}
+.doc table td,.doc table th{color:#111;border-color:#ccc}
+.lock{display:inline-flex;align-items:center;gap:6px;background:#eef2f7;border:1px solid #c9d2df;border-radius:8px;padding:4px 8px;font-weight:700}
+.wrist{border:2px dashed #888;border-radius:40px;padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.phone{max-width:400px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;min-height:640px}
+.big{min-height:96px;font-size:30px;font-weight:800;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;color:#fff}
+</style>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Documento para imprimir"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const KEY='prontuario-unico-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,8).toUpperCase();
+const now=()=>Date.now();
+const H=3600e3,D=24*H;
+const pad=n=>String(n).padStart(2,'0');
+const fdt=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fd=t=>fdt(t).slice(0,10);
+const fh=t=>fdt(t).slice(11);
+const ago=t=>{const m=Math.round((now()-t)/60000);if(m<60)return m+' min';const h=Math.round(m/60);if(h<48)return h+' h';return Math.round(h/24)+' dias'};
+
+const RISCOS=[{k:'vermelho',n:'Vermelho',c:'#d92d20',t:'Emergência · imediato'},{k:'laranja',n:'Laranja',c:'#f2730c',t:'Muito urgente · 10 min'},{k:'amarelo',n:'Amarelo',c:'#f5c400',t:'Urgente · 60 min'},{k:'verde',n:'Verde',c:'#2fa35b',t:'Pouco urgente · 120 min'},{k:'azul',n:'Azul',c:'#2f6fe0',t:'Não urgente · 240 min'}];
+const rk=k=>RISCOS.find(r=>r.k===k)||{n:'Sem triagem',c:'#9aa3b2',t:''};
+const ALERG={dipirona:['dipirona','novalgina','metamizol'],penicilina:['penicilina','amoxicilina','ampicilina','benzetacil'],aas:['aas','ácido acetilsalicílico','aspirina'],sulfa:['sulfa','sulfametoxazol','bactrim'],ibuprofeno:['ibuprofeno','advil']};
+const PERFIS=[
+ {id:'rec',nome:'Ana Souza',papel:'Recepção',tabs:['recepcao']},
+ {id:'enf',nome:'Enf. Carla Lima',papel:'Enfermagem',reg:'COREN-PE 123456',tabs:['triagem','internacao']},
+ {id:'med1',nome:'Dr. Paulo Mendes',papel:'Médico',reg:'CRM-PE 12345',tabs:['medico','internacao','laboratorio']},
+ {id:'med2',nome:'Dra. Fernanda Rocha',papel:'Médica',reg:'CRM-PE 67890',tabs:['medico','internacao','laboratorio']},
+ {id:'far',nome:'Farm. Ricardo Alves',papel:'Farmácia',reg:'CRF-PE 4321',tabs:['farmacia','estoque']},
+ {id:'ges',nome:'Diretoria',papel:'Gestão',tabs:['gestao','estoque']},
+ {id:'pac',nome:'Maria da Silva',papel:'App do paciente',tabs:['paciente']},
+ {id:'fam',nome:'João da Silva',papel:'App da família',tabs:['familia']},
+ {id:'master',nome:'Suporte master',papel:'Master',tabs:['supervisao','recepcao','triagem','medico','laboratorio','farmacia','estoque','internacao','gestao','paciente','familia'],hidden:true}
+];
+const hash=s=>{let x=2166136261;for(const c of 'pu#'+s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(16)};
+const TABS={recepcao:'Recepção',triagem:'Triagem',medico:'Consultório',laboratorio:'Laboratório',farmacia:'Farmácia',estoque:'Estoque',internacao:'Internação',gestao:'Gestão',paciente:'Celular do paciente',familia:'Celular da família',supervisao:'Supervisão'};
+
+function seed(){
+ const t=now(),d0=new Date();d0.setHours(0,0,0,0);const hoje=d0.getTime();
+ const maria={id:'P1',nome:'Maria da Silva',nasc:'1954-03-12',cpf:'123.456.789-00',sus:'898 0000 1234 5678',tel:'(81) 98888-1111',familiar:'João da Silva · filho',famTel:'(81) 97777-2222',alergias:['dipirona','penicilina'],cronicas:'Hipertensão, diabetes tipo 2',cirurgias:'Vesícula, 2019',controlados:'Clonazepam 0,5 mg à noite'};
+ const jose={id:'P2',nome:'José Ferreira',nasc:'1961-08-02',cpf:'987.654.321-00',sus:'898 0000 9876 5432',tel:'(81) 96666-3333',familiar:'Rita Ferreira · esposa',famTel:'(81) 95555-4444',alergias:[],cronicas:'',cirurgias:'',controlados:''};
+ const ant={id:'A1',pacienteId:'P1',chegada:t-2*D-14*H,status:'alta',saida:t-2*D-11*H,
+  triagem:{pa:'16 x 10',glic:'250',temp:'36,8',queixa:'Dor de cabeça forte e tontura',risco:'amarelo',por:'Enf. Carla Lima · COREN-PE 123456',em:t-2*D-13.6*H},
+  evolucoes:[{texto:'Crise hipertensiva. Medicada com captopril. Orientada a manter losartana e metformina.',por:'Dr. Paulo Mendes · CRM-PE 12345',em:t-2*D-13*H}],
+  receitas:[{id:'R1',itens:[{med:'Losartana 50 mg',qtd:'1 comprimido',horarios:['08:00','20:00'],dias:30,estoqueId:'E1'},{med:'Metformina 850 mg',qtd:'1 comprimido',horarios:['12:00','22:00'],dias:30,estoqueId:'E2'}],por:'Dr. Paulo Mendes · CRM-PE 12345',em:t-2*D-12.8*H,entregue:true,aplicar:[{med:'Captopril 25 mg',qtd:'1 comprimido',estoqueId:'E3',aplicado:t-2*D-12.5*H,por:'Enf. Carla Lima'}]}],
+  exames:[{id:'X1',nome:'Glicemia de jejum',status:'pronto',resultado:'182 mg/dL (alta)',pedidoPor:'Dr. Paulo Mendes',em:t-2*D-12.9*H,prontoEm:t-2*D-12*H}],atestados:[],leito:null};
+ const int={id:'A2',pacienteId:'P2',chegada:t-1*D-5*H,status:'internado',
+  triagem:{pa:'13 x 8',glic:'110',temp:'38,9',queixa:'Febre e falta de ar',risco:'laranja',por:'Enf. Carla Lima · COREN-PE 123456',em:t-1*D-4.8*H},
+  evolucoes:[{texto:'Pneumonia. Internado na enfermaria para antibiótico na veia.',por:'Dra. Fernanda Rocha · CRM-PE 67890',em:t-1*D-4*H}],
+  receitas:[],exames:[{id:'X2',nome:'Raio-X de tórax',status:'pronto',resultado:'Imagem compatível com pneumonia no pulmão direito',pedidoPor:'Dra. Fernanda Rocha',em:t-1*D-4.5*H,prontoEm:t-1*D-3*H},{id:'X3',nome:'Hemograma',status:'pedido',resultado:'',pedidoPor:'Dra. Fernanda Rocha',em:t-2*H}],atestados:[],leito:'L2',
+  prescInt:[{id:'PI1',med:'Ceftriaxona 1 g',via:'na veia',horarios:['06:00','18:00'],estoqueId:'E5'},{id:'PI2',med:'Paracetamol 750 mg',via:'oral',horarios:['08:00','14:00','20:00'],estoqueId:'E4'}],checagens:[]};
+ const doses=[];
+ for(let d=-6;d<=0;d++)for(const [med,h] of [['Losartana 50 mg','08:00'],['Metformina 850 mg','12:00'],['Losartana 50 mg','20:00'],['Metformina 850 mg','22:00']]){
+  const [hh,mm]=h.split(':').map(Number);const when=hoje+d*D+hh*H+mm*60e3;if(when<t-2*D-11*H)continue;
+  let st=null,at=null;if(when<t-30*60e3){const miss=(h==='20:00'&&(d===-4||d===-1));st=miss?'nao':'tomei';at=miss?when+40*60e3:when+((d*7+hh)%20)*60e3}
+  doses.push({id:uid('D'),pacienteId:'P1',med,qtd:'1 comprimido',em:when,status:st,marcadoEm:at});
+ }
+ return {pacientes:[maria,jose],atendimentos:[ant,int],doses,
+  estoque:[{id:'E1',nome:'Losartana 50 mg',unid:'comprimido',qtd:1240,min:500,lote:'L2311',val:'2027-08-31'},{id:'E2',nome:'Metformina 850 mg',unid:'comprimido',qtd:380,min:400,lote:'M0912',val:'2027-03-31'},{id:'E3',nome:'Captopril 25 mg',unid:'comprimido',qtd:95,min:300,lote:'C4410',val:'2027-01-31'},{id:'E4',nome:'Paracetamol 750 mg',unid:'comprimido',qtd:860,min:300,lote:'P5512',val:'2027-11-30'},{id:'E5',nome:'Ceftriaxona 1 g',unid:'frasco',qtd:42,min:30,lote:'CF221',val:new Date(t+45*D).toISOString().slice(0,10)},{id:'E6',nome:'Dipirona 500 mg',unid:'comprimido',qtd:2000,min:500,lote:'D7781',val:'2027-06-30'},{id:'E7',nome:'Soro fisiológico 500 ml',unid:'bolsa',qtd:610,min:200,lote:'S0045',val:'2027-11-30'},{id:'E8',nome:'Insulina NPH 100 UI',unid:'frasco',qtd:18,min:30,lote:'I7781',val:'2027-02-28'}],
+  leitos:[{id:'L1',setor:'Enfermaria 1',num:'Leito 1'},{id:'L2',setor:'Enfermaria 1',num:'Leito 2'},{id:'L3',setor:'Enfermaria 1',num:'Leito 3'},{id:'L4',setor:'Enfermaria 2',num:'Leito 4'},{id:'L5',setor:'Enfermaria 2',num:'Leito 5'},{id:'L6',setor:'Observação',num:'Leito 6'}],
+  users:[['ana','rec','(81) 90000-0001'],['carla','enf','(81) 90000-0002'],['paulo','med1','(81) 90000-0003'],['fernanda','med2','(81) 90000-0004'],['ricardo','far','(81) 90000-0005'],['diretoria','ges','(81) 90000-0006'],['maria','pac','(81) 98888-1111'],['joao','fam','(81) 97777-2222']].map(([login,perfil,tel])=>({login,perfil,tel,senha:hash('1234')})),
+  log:[],sessao:null,movEstoque:[],perfil:'rec',sel:null};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+if(!S.users){const f=seed();S.users=f.users;S.log=[];S.sessao=null}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const P=()=>PERFIS.find(p=>p.id===S.perfil);
+const U=()=>S.users.find(u=>u.login===S.sessao);
+const assin=()=>{if(U()?.master)return 'Suporte master (como '+P().papel+')';const p=P();return p.nome+(p.reg?' · '+p.reg:'')};
+const logA=t=>{S.log.unshift({em:now(),por:U()?.master?'Master':P().nome,t});S.log.length=Math.min(S.log.length,300)};
+const pac=id=>S.pacientes.find(p=>p.id===id);
+const at=id=>S.atendimentos.find(a=>a.id===id);
+const idade=n=>{const b=new Date(n+'T12:00');const d=new Date();let a=d.getFullYear()-b.getFullYear();if(d<new Date(d.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const abertos=()=>S.atendimentos.filter(a=>a.status!=='alta');
+const hist=pid=>S.atendimentos.filter(a=>a.pacienteId===pid).sort((a,b)=>b.chegada-a.chegada);
+const retorno=a=>{const prev=hist(a.pacienteId).find(x=>x.id!==a.id&&x.chegada<a.chegada);return prev&&a.chegada-prev.chegada<3*D?prev:null};
+const alergiaHit=(p,med)=>{const m=med.toLowerCase();return p.alergias.find(al=>(ALERG[al.toLowerCase()]||[al.toLowerCase()]).some(w=>m.includes(w)))};
+const estoqueDe=nome=>S.estoque.find(e=>nome.toLowerCase().startsWith(e.nome.toLowerCase().split(' ')[0]));
+function baixa(eid,qtd,motivo){const e=S.estoque.find(x=>x.id===eid);if(!e)return;e.qtd=Math.max(0,e.qtd-qtd);S.movEstoque.unshift({em:now(),item:e.nome,qtd:-qtd,motivo,por:assin()})}
+const riskDot=k=>`<span class="risk" style="background:${rk(k).c}" aria-hidden="true"></span>`;
+const pill=(txt,bg,c)=>`<span class="pill" style="background:${bg};color:${c}">${esc(txt)}</span>`;
+const alergPills=p=>p.alergias.length?p.alergias.map(a=>pill('Alérgico a '+a,'var(--badbg)','var(--bad)')).join(''):pill('Sem alergias registradas','var(--okbg)','var(--ok)');
+
+function head(a){const p=pac(a.pacienteId);const r=retorno(a);return `
+ <div class="row sp"><div><h2>${esc(p.nome)}, ${idade(p.nasc)} anos</h2><div class="mute">Chegou ${fdt(a.chegada)} · há ${ago(a.chegada)} · SUS ${esc(p.sus)}</div></div>
+ <div class="row">${riskDot(a.triagem?.risco)}<strong>${esc(rk(a.triagem?.risco).n)}</strong></div></div>
+ <div class="chips">${alergPills(p)}</div>
+ ${r?`<div class="alert warn">Voltou em menos de 3 dias. Último atendimento: ${fdt(r.chegada)}${r.triagem?' · '+esc(r.triagem.queixa):''}.</div>`:''}`}
+
+function prontuario(pid){const hs=hist(pid);const p=pac(pid);return `<div class="card"><h3>Prontuário de ${esc(p.nome)}</h3>
+ <div class="mute">Doenças: ${esc(p.cronicas||'nenhuma')} · Cirurgias: ${esc(p.cirurgias||'nenhuma')} · Controlados: ${esc(p.controlados||'nenhum')}</div>
+ ${hs.map(a=>`<details ${a.status!=='alta'?'open':''}><summary><strong>${fdt(a.chegada)}</strong> · ${esc(a.triagem?.queixa||'sem triagem')} · ${a.status==='alta'?'alta':esc(a.status)}</summary>
+  <div class="list">
+  ${a.triagem?`<div class="item"><div>Triagem: PA ${esc(a.triagem.pa)} · Glicemia ${esc(a.triagem.glic)} · Temp. ${esc(a.triagem.temp)} °C · ${esc(rk(a.triagem.risco).n)}<div class="sign">${esc(a.triagem.por)} · ${fdt(a.triagem.em)}</div></div></div>`:''}
+  ${a.evolucoes.map(e=>`<div class="item"><div>${esc(e.texto)}<div class="sign">${esc(e.por)} · ${fdt(e.em)}</div></div></div>`).join('')}
+  ${a.receitas.map(r=>`<div class="item"><div>Receita: ${r.itens.map(i=>esc(i.med)).join(', ')}${(r.aplicar||[]).length?' · aplicar: '+r.aplicar.map(i=>esc(i.med)).join(', '):''}<div class="sign">${esc(r.por)} · ${fdt(r.em)}</div></div></div>`).join('')}
+  ${a.exames.map(x=>`<div class="item"><div>Exame: ${esc(x.nome)} · ${x.status==='pronto'?esc(x.resultado):'aguardando resultado'}<div class="sign">Pedido por ${esc(x.pedidoPor)} · ${fdt(x.em)}</div></div></div>`).join('')}
+  ${a.atestados.map(x=>`<div class="item"><div>Atestado de ${x.dias} dia(s) · código ${esc(x.codigo)}<div class="sign">${esc(x.por)} · emitido ${fdt(x.emitidoEm)}</div></div><button class="btn sm sec" data-a="reimp" data-id="${a.id}" data-x="${x.id}">2ª via</button></div>`).join('')}
+  </div></details>`).join('')}</div>`}
+
+/* ---------- VIEWS ---------- */
+const V={};
+V.recepcao=()=>{const q=(S.busca||'').toLowerCase().replace(/\D/g,'')||(S.busca||'').toLowerCase();
+ const res=S.busca?S.pacientes.filter(p=>p.nome.toLowerCase().includes((S.busca||'').toLowerCase())||p.cpf.replace(/\D/g,'').includes(q)||p.sus.replace(/\D/g,'').includes(q)):[];
+ const fila=abertos().filter(a=>a.status==='triagem');
+ return `<div class="grid">
+ <div class="card"><h2>Buscar paciente</h2><p class="mute" style="margin:0">Pelo nome, CPF ou cartão do SUS. Quem já veio aparece com o histórico.</p>
+  <form id="fBusca" class="row"><div class="f"><label for="busca">Nome, CPF ou SUS</label><input id="busca" value="${esc(S.busca||'')}" placeholder="Ex.: Maria ou 123.456"></div><button class="btn" style="align-self:flex-end">Buscar</button></form>
+  ${S.busca?(res.length?res.map(p=>{const u=hist(p.id)[0];return `<div class="item"><div><strong>${esc(p.nome)}</strong> · ${idade(p.nasc)} anos<div class="mute">${u?'Último atendimento: '+fdt(u.chegada)+' (há '+ago(u.chegada)+')':'Nunca atendido'}</div>${u&&now()-u.chegada<3*D?'<div class="alert warn" style="margin-top:6px">Voltou em menos de 3 dias</div>':''}</div><button class="btn sm" data-a="abrirAtend" data-id="${p.id}">Abrir atendimento</button></div>`}).join(''):'<div class="empty">Ninguém encontrado. Cadastre ao lado.</div>'):''}
+ </div>
+ <div class="card"><h2>Novo cadastro</h2>
+  <form id="fCad" class="row">
+   <div class="f" style="flex-basis:100%"><label for="cNome">Nome completo</label><input id="cNome" required></div>
+   <div class="f"><label for="cNasc">Nascimento</label><input id="cNasc" type="date" required></div>
+   <div class="f"><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric"></div>
+   <div class="f"><label for="cSus">Cartão do SUS ou convênio</label><input id="cSus"></div>
+   <div class="f"><label for="cTel">Telefone</label><input id="cTel" inputmode="tel"></div>
+   <div class="f"><label for="cFam">Familiar e parentesco</label><input id="cFam"></div>
+   <div class="f"><label for="cFamTel">Telefone do familiar</label><input id="cFamTel" inputmode="tel"></div>
+   <button class="btn" style="flex-basis:100%">Cadastrar e mandar para a triagem</button>
+  </form></div>
+ <div class="card"><h2>Esperando triagem (${fila.length})</h2>${fila.length?fila.map(a=>`<div class="item"><div><strong>${esc(pac(a.pacienteId).nome)}</strong><div class="mute">Chegou ${fh(a.chegada)} · há ${ago(a.chegada)}</div></div><button class="btn sm sec" data-a="pulseira" data-id="${a.id}">Imprimir pulseira</button></div>`).join(''):'<div class="empty">Ninguém esperando.</div>'}</div>
+ </div>`};
+
+V.triagem=()=>{const fila=abertos().filter(a=>a.status==='triagem');const a=fila.find(x=>x.id===S.sel)||fila[0];
+ if(!a)return `<div class="card"><h2>Triagem</h2><div class="empty">Ninguém esperando triagem. Abra um atendimento na Recepção.</div></div>`;
+ const p=pac(a.pacienteId);S.selRisco=S.selRisco||'amarelo';
+ return `<div class="grid"><div class="card"><h2>Fila (${fila.length})</h2>${fila.map(x=>`<div class="item"><div><strong>${esc(pac(x.pacienteId).nome)}</strong><div class="mute">há ${ago(x.chegada)}</div></div><button class="btn sm ${x.id===a.id?'':'sec'}" data-a="sel" data-id="${x.id}">${x.id===a.id?'Atendendo':'Chamar'}</button></div>`).join('')}</div>
+ <div class="card" style="grid-column:span 2">${head(a)}
+ <form id="fTri" class="row">
+  <div class="f"><label for="tPa">Pressão (mmHg)</label><input id="tPa" placeholder="12 x 8" required></div>
+  <div class="f"><label for="tGl">Glicemia (mg/dL)</label><input id="tGl" inputmode="numeric" required></div>
+  <div class="f"><label for="tTe">Temperatura (°C)</label><input id="tTe" placeholder="36,5"></div>
+  <div class="f" style="flex-basis:100%"><label for="tQx">O que está sentindo</label><input id="tQx" required></div>
+  <div class="f"><label for="tAl">Alergias (separe por vírgula)</label><input id="tAl" value="${esc(p.alergias.join(', '))}"></div>
+  <div class="f"><label for="tCr">Doenças crônicas</label><input id="tCr" value="${esc(p.cronicas)}"></div>
+  <div class="f"><label for="tCi">Já fez cirurgia? Qual e quando</label><input id="tCi" value="${esc(p.cirurgias)}" placeholder="Não"></div>
+  <div class="f"><label for="tCo">Toma remédio controlado? Qual</label><input id="tCo" value="${esc(p.controlados)}" placeholder="Não"></div>
+  <div class="f" style="flex-basis:100%"><span style="font-size:14px;font-weight:600;color:var(--mute)">Classificação de risco</span>
+   <div class="row riskpick">${RISCOS.map(r=>`<button type="button" class="${S.selRisco===r.k?'sel':''}" style="background:${r.c};color:${r.k==='amarelo'?'#2a2000':'#fff'}" data-a="risco" data-id="${r.k}" aria-pressed="${S.selRisco===r.k}">${r.n}</button>`).join('')}</div>
+   <div class="mute">${esc(rk(S.selRisco).t)}</div></div>
+  <button class="btn" style="flex-basis:100%">Salvar triagem e mandar para o médico</button>
+ </form></div></div>`};
+
+V.medico=()=>{const fila=abertos().filter(a=>a.status==='medico').sort((x,y)=>RISCOS.findIndex(r=>r.k===x.triagem.risco)-RISCOS.findIndex(r=>r.k===y.triagem.risco)||x.chegada-y.chegada);
+ const a=fila.find(x=>x.id===S.sel)||fila[0];
+ const lista=`<div class="card"><h2>Fila por cor de risco (${fila.length})</h2>${fila.length?fila.map(x=>`<div class="item"><div class="row">${riskDot(x.triagem.risco)}<div><strong>${esc(pac(x.pacienteId).nome)}</strong><div class="mute">${esc(x.triagem.queixa)} · há ${ago(x.chegada)}</div></div></div><button class="btn sm ${a&&x.id===a.id?'':'sec'}" data-a="sel" data-id="${x.id}">${a&&x.id===a.id?'Atendendo':'Chamar'}</button></div>`).join(''):'<div class="empty">Ninguém na fila. Faça uma triagem primeiro.</div>'}</div>`;
+ if(!a)return `<div class="grid">${lista}</div>`;
+ const p=pac(a.pacienteId);const itens=S.rx||[];const hit=S.rxMed?alergiaHit(p,S.rxMed):null;
+ return `<div class="grid">${lista}
+ <div class="card" style="grid-column:span 2">${head(a)}
+  <div class="mute">Triagem: PA ${esc(a.triagem.pa)} · Glicemia ${esc(a.triagem.glic)} · Temp. ${esc(a.triagem.temp)} °C · ${esc(a.triagem.queixa)}</div>
+  <form id="fEvo" class="row"><div class="f" style="flex-basis:100%"><label for="eTx">Anotação da consulta (assinada com seu nome e registro)</label><textarea id="eTx"></textarea></div><button class="btn sec">Salvar anotação</button></form>
+  <h3>Receita</h3>
+  <form id="fRx" class="row">
+   <div class="f" style="flex-basis:100%"><label for="rMed">Remédio</label><input id="rMed" list="meds" value="${esc(S.rxMed||'')}" style="${hit?'border-color:var(--bad)':''}"></div>
+   <datalist id="meds">${S.estoque.map(e=>`<option value="${esc(e.nome)}">`).join('')}</datalist>
+   <div class="f"><label for="rQtd">Quantidade</label><input id="rQtd" value="1 comprimido"></div>
+   <div class="f"><label for="rHor">Horários</label><input id="rHor" value="08:00, 20:00"></div>
+   <div class="f"><label for="rDias">Dias</label><input id="rDias" type="number" min="1" value="7"></div>
+   <div class="f"><label for="rTipo">Onde toma</label><select id="rTipo"><option value="casa">Em casa</option><option value="aplicar">Aplicar agora no hospital</option></select></div>
+   ${hit?`<div class="alert bad" role="alert" style="flex-basis:100%">Paciente alérgico a ${esc(hit)}. O remédio não entra na receita. Troque o remédio.</div>`:''}
+   <button class="btn" style="flex-basis:100%" ${hit?'disabled':''}>Adicionar à receita</button>
+  </form>
+  ${itens.length?`<div class="list">${itens.map((i,n)=>`<div class="item"><div><strong>${esc(i.med)}</strong> · ${esc(i.qtd)} · ${i.tipo==='aplicar'?'aplicar agora':esc(i.horarios.join(', '))+' · '+i.dias+' dias'}</div><button class="btn sm sec" data-a="rxDel" data-id="${n}">Tirar</button></div>`).join('')}</div><button class="btn ok" data-a="rxFim" data-id="${a.id}">Assinar receita e mandar para a farmácia</button>`:''}
+  <h3>Exames</h3>
+  <div class="row">${['Hemograma','Glicemia de jejum','Raio-X de tórax','Eletrocardiograma','Urina tipo 1'].map(x=>`<button class="btn sm sec" data-a="exame" data-id="${a.id}" data-x="${x}">Pedir ${x}</button>`).join('')}</div>
+  <h3>Atestado</h3>
+  <form id="fAt" class="row"><div class="f"><label for="aDias">Dias de afastamento</label><input id="aDias" type="number" min="1" max="30" value="1"></div><div class="f"><label for="aCid">CID (opcional, com autorização do paciente)</label><input id="aCid"></div>
+   <div class="f" style="flex-basis:100%"><span style="font-size:14px;font-weight:600;color:var(--mute)">Data e hora de emissão</span><span class="lock" title="Preenchida pelo sistema">Entrada ${fdt(a.chegada)} · emissão na hora de emitir · o sistema grava, ninguém altera</span></div>
+   <button class="btn sec">Emitir atestado</button></form>
+  <div class="row"><button class="btn sec" data-a="internar" data-id="${a.id}">Internar</button><button class="btn sec" data-a="alta" data-id="${a.id}">Dar alta sem receita</button></div>
+ </div></div>${prontuario(a.pacienteId)}`};
+
+V.laboratorio=()=>{const xs=S.atendimentos.flatMap(a=>a.exames.map(x=>({...x,a})));const pend=xs.filter(x=>x.status==='pedido');const ok=xs.filter(x=>x.status==='pronto').sort((a,b)=>b.prontoEm-a.prontoEm).slice(0,8);
+ return `<div class="grid"><div class="card"><h2>Exames pedidos (${pend.length})</h2>${pend.length?pend.map(x=>`<form class="item" data-f="res" data-a2="${x.a.id}" data-x="${x.id}"><div style="flex:1 1 200px"><strong>${esc(x.nome)}</strong> · ${esc(pac(x.a.pacienteId).nome)}<div class="mute">Pedido por ${esc(x.pedidoPor)} · ${fdt(x.em)}</div><input aria-label="Resultado de ${esc(x.nome)}" name="r" placeholder="Resultado" required style="margin-top:6px"></div><button class="btn sm">Lançar</button></form>`).join(''):'<div class="empty">Nenhum exame esperando.</div>'}</div>
+ <div class="card"><h2>Prontos</h2>${ok.map(x=>`<div class="item"><div><strong>${esc(x.nome)}</strong> · ${esc(pac(x.a.pacienteId).nome)}<div>${esc(x.resultado)}</div><div class="mute">${fdt(x.prontoEm)}</div></div></div>`).join('')}</div></div>`};
+
+V.farmacia=()=>{const fila=S.atendimentos.flatMap(a=>a.receitas.filter(r=>!r.entregue).map(r=>({r,a})));
+ return `<div class="grid">${fila.length?fila.map(({r,a})=>{const p=pac(a.pacienteId);return `<div class="card"><div class="row sp"><h2>${esc(p.nome)}</h2><button class="btn sm sec" data-a="imprimirRx" data-id="${a.id}" data-r="${r.id}">Imprimir receita</button></div><div class="chips">${alergPills(p)}</div><div class="sign">Receita de ${esc(r.por)} · ${fdt(r.em)}</div>
+  ${(r.aplicar||[]).length?`<h3>Aplicar agora</h3>${r.aplicar.map((i,n)=>`<div class="item"><div><strong>${esc(i.med)}</strong> · ${esc(i.qtd)}</div>${i.aplicado?`<span class="pill" style="background:var(--okbg);color:var(--ok)">Aplicado ${fh(i.aplicado)}</span>`:`<button class="btn sm ok" data-a="aplicar" data-id="${a.id}" data-r="${r.id}" data-n="${n}">Marcar aplicado</button>`}</div>`).join('')}`:''}
+  ${r.itens.length?`<h3>Para levar para casa</h3>${r.itens.map(i=>`<div class="item"><div><strong>${esc(i.med)}</strong> · ${esc(i.qtd)}<div class="mute">${esc(i.horarios.join(' e '))} · ${i.dias} dias · ${i.horarios.length*i.dias} unidades</div></div></div>`).join('')}`:''}
+  <button class="btn ok" data-a="entregar" data-id="${a.id}" data-r="${r.id}" ${(r.aplicar||[]).some(i=>!i.aplicado)?'disabled':''}>Entregar, dar baixa no estoque e mandar os horários para o app</button>
+  ${(r.aplicar||[]).some(i=>!i.aplicado)?'<div class="mute">Marque as doses aplicadas antes de entregar.</div>':''}</div>`}).join(''):`<div class="card"><h2>Farmácia</h2><div class="empty">Nenhuma receita esperando. Quando o médico assinar uma receita, ela aparece aqui.</div></div>`}</div>`};
+
+V.estoque=()=>{const lim=now()+60*D;const baixo=S.estoque.filter(e=>e.qtd<e.min);const vence=S.estoque.filter(e=>new Date(e.val+'T12:00').getTime()<lim);
+ return `<div class="grid"><div class="card"><div class="row"><div><div class="kpi" style="color:var(--bad)">${baixo.length}</div><div class="mute">abaixo do mínimo</div></div><div><div class="kpi" style="color:var(--warn)">${vence.length}</div><div class="mute">vencem em 60 dias</div></div><div><div class="kpi">${S.estoque.length}</div><div class="mute">itens</div></div></div>
+ <form id="fEnt" class="row"><div class="f"><label for="eIt">Entrada de</label><select id="eIt">${S.estoque.map(e=>`<option value="${e.id}">${esc(e.nome)}</option>`).join('')}</select></div><div class="f"><label for="eQt">Quantidade</label><input id="eQt" type="number" min="1" required></div><div class="f"><label for="eLo">Lote</label><input id="eLo"></div><div class="f"><label for="eVa">Validade</label><input id="eVa" type="date"></div><button class="btn" style="flex-basis:100%">Registrar entrada</button></form></div>
+ <div class="card" style="grid-column:span 2"><h2>Itens</h2><div class="scroll"><table><thead><tr><th>Remédio</th><th>Quantidade</th><th>Mínimo</th><th>Lote</th><th>Validade</th><th>Situação</th></tr></thead><tbody>${S.estoque.map(e=>{const v=new Date(e.val+'T12:00').getTime()<lim;const b=e.qtd<e.min;return `<tr><td><strong>${esc(e.nome)}</strong></td><td>${e.qtd} ${esc(e.unid)}</td><td>${e.min}</td><td>${esc(e.lote)}</td><td>${fd(new Date(e.val+'T12:00'))}</td><td>${b?pill('Repor','var(--badbg)','var(--bad)'):''}${v?pill('Vence logo','var(--warnbg)','var(--warn)'):''}${!b&&!v?pill('Em dia','var(--okbg)','var(--ok)'):''}</td></tr>`}).join('')}</tbody></table></div>
+ <h3>Últimas movimentações</h3>${S.movEstoque.length?S.movEstoque.slice(0,8).map(m=>`<div class="item"><div>${m.qtd>0?'+':''}${m.qtd} · ${esc(m.item)} · ${esc(m.motivo)}<div class="sign">${esc(m.por)} · ${fdt(m.em)}</div></div></div>`).join(''):'<div class="empty">Nenhuma movimentação ainda. Cada dose aplicada ou entregue dá baixa aqui.</div>'}</div></div>`};
+
+V.internacao=()=>{const sel=S.leitoSel;const occ=l=>S.atendimentos.find(a=>a.leito===l.id&&a.status==='internado');
+ const a=sel?occ(S.leitos.find(l=>l.id===sel)):null;const espera=abertos().filter(x=>x.status==='aguardando leito');
+ const d0=new Date();d0.setHours(0,0,0,0);
+ return `<div class="grid"><div class="card" style="grid-column:1/-1"><div class="row sp"><h2>Mapa de leitos</h2><span class="mute">${S.leitos.filter(occ).length} de ${S.leitos.length} ocupados</span></div>
+ ${espera.length?`<div class="alert info">Esperando leito: ${espera.map(x=>`${esc(pac(x.pacienteId).nome)} <button class="btn sm" data-a="vincular" data-id="${x.id}">Escolher leito livre</button>`).join(' ')}</div>`:''}
+ <div class="beds">${S.leitos.map(l=>{const o=occ(l);return `<button class="bed ${o?'occ':''}" data-a="leito" data-id="${l.id}" aria-pressed="${sel===l.id}"><div class="mute">${esc(l.setor)}</div><strong>${esc(l.num)}</strong><div>${o?esc(pac(o.pacienteId).nome):'<span style="color:var(--ok);font-weight:700">Livre</span>'}</div>${o?`<div class="row" style="gap:6px">${riskDot(o.triagem?.risco)}<span class="mute">há ${ago(o.chegada)}</span></div>`:''}</button>`}).join('')}</div></div>
+ ${a?`<div class="card" style="grid-column:span 2">${head(a)}<h3>Remédios de hoje · checagem da enfermagem</h3>
+  ${(a.prescInt||[]).flatMap(pi=>pi.horarios.map(h=>{const [hh,mm]=h.split(':').map(Number);const when=d0.getTime()+hh*H+mm*60e3;const ck=a.checagens.find(c=>c.pi===pi.id&&c.h===h&&c.dia===d0.getTime());const hit=alergiaHit(pac(a.pacienteId),pi.med);return {pi,h,when,ck,hit}})).sort((x,y)=>x.when-y.when).map(({pi,h,when,ck,hit})=>`<div class="item"><div><strong>${h}</strong> · ${esc(pi.med)} · ${esc(pi.via)}${hit?` <span class="pill" style="background:var(--badbg);color:var(--bad)">Alergia a ${esc(hit)}</span>`:''}${ck?`<div class="sign">${ck.feito?'Aplicado':'Não aplicado'} por ${esc(ck.por)} às ${fh(ck.em)}</div>`:when<now()?'<div class="mute" style="color:var(--warn)">Atrasado</div>':''}</div>${ck?'':`<div class="row"><button class="btn sm ok" data-a="checar" data-id="${a.id}" data-p="${pi.id}" data-h="${h}" ${hit?'disabled':''}>Aplicado</button><button class="btn sm bad" data-a="naoChecar" data-id="${a.id}" data-p="${pi.id}" data-h="${h}">Não aplicado</button></div>`}</div>`).join('')||'<div class="empty">Sem prescrição. O médico prescreve abaixo.</div>'}
+  ${P().tabs.includes('medico')?`<form id="fPi" class="row" data-id="${a.id}"><div class="f"><label for="piMed">Prescrever</label><input id="piMed" list="meds2" required></div><datalist id="meds2">${S.estoque.map(e=>`<option value="${esc(e.nome)}">`).join('')}</datalist><div class="f"><label for="piVia">Via</label><select id="piVia"><option>oral</option><option>na veia</option><option>no músculo</option></select></div><div class="f"><label for="piHor">Horários</label><input id="piHor" value="08:00, 20:00"></div><button class="btn" style="flex-basis:100%">Adicionar à prescrição de hoje</button></form>`:''}
+  <div class="row"><button class="btn sec" data-a="altaInt" data-id="${a.id}">Dar alta e imprimir resumo</button></div></div>${prontuario(a.pacienteId)}`:`<div class="card"><div class="empty">Toque num leito ocupado para ver os remédios do dia.</div></div>`}</div>`};
+
+V.gestao=()=>{const d0=new Date();d0.setHours(0,0,0,0);const hoje=S.atendimentos.filter(a=>a.chegada>=d0.getTime());const ab=abertos();
+ const esperas=S.atendimentos.filter(a=>a.triagem).map(a=>(a.triagem.em-a.chegada)/60000);const med=esperas.length?Math.round(esperas.reduce((x,y)=>x+y,0)/esperas.length):0;
+ const occ=S.leitos.filter(l=>S.atendimentos.some(a=>a.leito===l.id&&a.status==='internado')).length;const baixo=S.estoque.filter(e=>e.qtd<e.min);
+ const porRisco=RISCOS.map(r=>({...r,n2:ab.filter(a=>a.triagem?.risco===r.k).length}));const mx=Math.max(1,...porRisco.map(r=>r.n2));
+ return `<div class="grid">
+ <div class="card"><div class="mute">Atendimentos hoje</div><div class="kpi">${hoje.length}</div></div>
+ <div class="card"><div class="mute">No hospital agora</div><div class="kpi">${ab.length}</div></div>
+ <div class="card"><div class="mute">Espera média até a triagem</div><div class="kpi">${med} min</div></div>
+ <div class="card"><div class="mute">Leitos ocupados</div><div class="kpi">${occ}/${S.leitos.length}</div></div>
+ <div class="card"><h2>Pacientes por cor de risco</h2>${porRisco.map(r=>`<div><div class="row sp"><span class="row" style="gap:8px">${riskDot(r.k)}${r.n}</span><strong>${r.n2}</strong></div><div class="bar"><i style="width:${r.n2/mx*100}%;background:${r.c}"></i></div></div>`).join('')}</div>
+ <div class="card"><h2>Faltando no estoque</h2>${baixo.length?baixo.map(e=>`<div class="item"><div><strong>${esc(e.nome)}</strong><div class="mute">${e.qtd} de mínimo ${e.min}</div></div></div>`).join(''):'<div class="empty">Nada abaixo do mínimo.</div>'}</div>
+ <div class="card"><h2>Dados de exemplo</h2><p class="mute" style="margin:0">Tudo fica salvo neste navegador. Para recomeçar a apresentação do zero:</p><button class="btn sec" data-a="reset">Voltar aos dados de exemplo</button></div></div>`};
+
+function dosesP(pid){return S.doses.filter(d=>d.pacienteId===pid).sort((a,b)=>a.em-b.em)}
+V.paciente=()=>{const ds=dosesP('P1');const prox=ds.find(d=>!d.status&&d.em<now()+3*H)||ds.find(d=>!d.status);const depois=ds.filter(d=>!d.status&&d!==prox)[0];
+ return `<div class="phone"><div class="row sp"><strong style="font-size:20px">Olá, Maria</strong><span class="mute">${fh(now())}</span></div>
+ ${prox?`<div class="card" style="align-items:center;text-align:center;border-width:2px"><div class="mute" style="font-weight:700">HORA DO REMÉDIO</div><div style="font-size:38px;font-weight:800;line-height:1.05">${esc(prox.med.split(' ')[0])}</div><div style="font-size:22px;font-weight:600">${esc(prox.med.split(' ').slice(1).join(' '))} · ${esc(prox.qtd)}</div><div style="font-size:30px;font-weight:800;color:var(--pri)">${fh(prox.em)}</div><div class="mute">${fd(prox.em)}</div></div>
+ <button class="big" style="background:var(--ok)" data-a="tomei" data-id="${prox.id}"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"/></svg>Tomei</button>
+ <button class="big" style="background:var(--bad);min-height:80px;font-size:26px" data-a="naotomei" data-id="${prox.id}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Não tomei</button>`:`<div class="alert ok">Nenhum remédio pendente agora.</div>`}
+ ${depois?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">Depois:</span><strong>${esc(depois.med)} · ${fh(depois.em)}</strong></div>`:''}
+ <p class="mute" style="text-align:center;margin:auto 0 0">Abra este endereço no celular e use "Adicionar à tela inicial".</p></div>`};
+
+function resumo(pid,dias){const ds=dosesP(pid).filter(d=>d.status&&d.em>now()-dias*D);const ok=ds.filter(d=>d.status==='tomei').length;return {total:ds.length,ok,pct:ds.length?Math.round(ok/ds.length*100):0,ds}}
+V.familia=()=>{const ds=dosesP('P1');const atras=ds.filter(d=>(d.status==='nao')||(!d.status&&d.em<now()-30*60e3));const d0=new Date();d0.setHours(0,0,0,0);const hoje=ds.filter(d=>d.em>=d0.getTime()&&d.em<d0.getTime()+D);const r=resumo('P1',7);
+ return `<div class="phone"><div><div class="mute">Acompanhando</div><strong style="font-size:24px">Mãe · Maria</strong></div>
+ ${atras.slice(-2).reverse().map(d=>`<div class="alert ${d.status==='nao'?'bad':'warn'}">${d.status==='nao'?'Maria marcou que não tomou':'Maria ainda não confirmou'} ${esc(d.med)} das ${fh(d.em)} (${fd(d.em)}).<div class="mute" style="margin-top:6px">Ligar: ${esc(pac('P1').tel)}</div></div>`).join('')}
+ <strong>Hoje</strong><div class="card" style="padding:4px 14px"><div class="list">${hoje.map(d=>`<div class="item"><div><strong>${esc(d.med)}</strong><div class="mute">${fh(d.em)} · ${d.status==='tomei'?'tomou às '+fh(d.marcadoEm):d.status==='nao'?'não tomou':d.em<now()?'aguardando':'mais tarde'}</div></div><span aria-hidden="true">${d.status==='tomei'?'✓':d.status==='nao'?'✕':'·'}</span></div>`).join('')}</div></div>
+ <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><div><div class="mute">Últimos 7 dias</div><strong>${r.ok} de ${r.total} doses tomadas</strong></div><span class="kpi" style="font-size:28px;color:var(--ok)">${r.pct}%</span></div></div>`};
+
+V.supervisao=()=>{const us=S.users.filter(u=>!u.master);return `<div class="grid">
+ <div class="card"><h2>Acesso master</h2><p class="mute" style="margin:0">Este acesso não aparece para ninguém. Use "Ver como" no topo para entrar na tela de qualquer setor e ajudar quem pediu suporte.</p></div>
+ <div class="card"><h2>Usuários</h2>${us.map(u=>{const pf=PERFIS.find(p=>p.id===u.perfil);return `<div class="item"><div><strong>${esc(pf.nome)}</strong> · ${esc(pf.papel)}<div class="mute">login ${esc(u.login)}${u.ultimo?' · último acesso '+fdt(u.ultimo):' · nunca entrou'}</div></div><button class="btn sm sec" data-a="resetSenha" data-id="${esc(u.login)}">Zerar senha para 1234</button></div>`}).join('')}</div>
+ <div class="card" style="grid-column:1/-1"><h2>Tudo o que aconteceu</h2><div class="list">${S.log.length?S.log.slice(0,60).map(l=>`<div class="item"><div>${esc(l.t)}<div class="sign">${esc(l.por)} · ${fdt(l.em)}</div></div></div>`).join(''):'<div class="empty">Nada registrado ainda.</div>'}</div></div></div>`};
+
+/* ---------- PRINT DOCS ---------- */
+const hosp=`<div><strong>Hospital Exemplo</strong><div style="font-size:13px">Rua Exemplo, 100 · Caruaru/PE</div></div>`;
+function modal(html){$('#sheet').innerHTML=`<div class="row sp" style="margin-bottom:14px"><span style="font-size:13px;color:#555">Para imprimir: Ctrl + P (ou Compartilhar › Imprimir no celular)</span><button class="btn sm sec" data-a="fechar" style="color:#0a4fd6">Fechar</button></div><div class="doc">${html}</div>`;$('#modal').classList.add('open')}
+function barras(txt){let x=0,s='';for(const ch of txt){const c=ch.charCodeAt(0);for(let i=0;i<4;i++){const w=1+((c>>i)&1)*2;s+=`<rect x="${x}" y="0" width="${w}" height="40" fill="#111"/>`;x+=w+2}}return `<svg width="${x}" height="40" role="img" aria-label="Código de barras ${esc(txt)}">${s}</svg>`}
+function docPulseira(a){const p=pac(a.pacienteId);modal(`<h2>Pulseira de identificação</h2><div class="wrist"><div><strong style="font-size:18px">${esc(p.nome)}</strong><div>Nasc. ${fd(new Date(p.nasc+'T12:00'))} · Atend. ${esc(a.id)}</div>${p.alergias.length?`<div style="color:#b42318;font-weight:800">ALÉRGICO: ${esc(p.alergias.join(', ').toUpperCase())}</div>`:''}</div>${barras(a.id+p.id)}</div>`)}
+function docReceita(a,r){const p=pac(a.pacienteId);modal(`<div class="hd">${hosp}<div style="text-align:right"><h2>Receita</h2><div>${fdt(r.em)}</div></div></div><p><strong>Paciente:</strong> ${esc(p.nome)} · ${idade(p.nasc)} anos</p>${p.alergias.length?`<p style="color:#b42318;font-weight:700">Alergias: ${esc(p.alergias.join(', '))}</p>`:''}
+ <table><thead><tr><th>Remédio</th><th>Quanto</th><th>Horários</th><th>Dias</th></tr></thead><tbody>${r.itens.map(i=>`<tr><td>${esc(i.med)}</td><td>${esc(i.qtd)}</td><td>${esc(i.horarios.join(', '))}</td><td>${i.dias}</td></tr>`).join('')}</tbody></table>
+ <p style="margin-top:40px;border-top:1px solid #111;padding-top:6px;max-width:320px">${esc(r.por)}</p>`)}
+function docAtestado(a,x){const p=pac(a.pacienteId);modal(`<div class="hd">${hosp}<div style="text-align:right"><h2>Atestado médico</h2><div>Código ${esc(x.codigo)}</div></div></div>
+ <p style="font-size:17px;line-height:1.7">Atesto, para os devidos fins, que <strong>${esc(p.nome)}</strong> deu entrada neste hospital em <strong>${fdt(a.chegada)}</strong>${a.status==='internado'?', onde segue internado(a),':''} e foi atendido(a) em <strong>${fdt(x.emitidoEm)}</strong>, e deve ficar afastado(a) de suas atividades por <strong>${x.dias} dia(s)</strong>, de ${fd(x.emitidoEm)} a ${fd(x.emitidoEm+(x.dias-1)*D)}${x.cid?`, CID ${esc(x.cid)}`:''}.</p>
+ <p><span class="lock">Entrada: ${fdt(a.chegada)} · Emissão: ${fdt(x.emitidoEm)} · datas gravadas pelo sistema</span></p>
+ ${x.vias>1?`<p style="color:#555">${x.vias}ª via · a data é sempre a da emissão original.</p>`:''}
+ <p style="margin-top:40px;border-top:1px solid #111;padding-top:6px;max-width:320px">${esc(x.por)}</p><p style="font-size:13px;color:#555">Para conferir este atestado, informe o código ${esc(x.codigo)} na recepção do hospital.</p>`)}
+function docAlta(a){const p=pac(a.pacienteId);modal(`<div class="hd">${hosp}<div style="text-align:right"><h2>Resumo de alta</h2><div>${fdt(a.saida)}</div></div></div><p><strong>${esc(p.nome)}</strong> · entrada ${fdt(a.chegada)} · saída ${fdt(a.saida)}</p>
+ <h3>Evolução</h3>${a.evolucoes.map(e=>`<p>${esc(e.texto)}<br><small>${esc(e.por)} · ${fdt(e.em)}</small></p>`).join('')}
+ <h3>Exames</h3>${a.exames.map(x=>`<p>${esc(x.nome)}: ${esc(x.resultado||'sem resultado')}</p>`).join('')||'<p>Nenhum.</p>'}
+ <h3>Remédios aplicados</h3><p>${(a.checagens||[]).filter(c=>c.feito).length} doses aplicadas e checadas pela enfermagem.</p>`)}
+
+/* ---------- RENDER ---------- */
+function telaLogin(){const first=!S.users.some(u=>u.master);document.querySelector('.who').innerHTML='';$('#nav').innerHTML='';
+ if(first){$('#app').innerHTML=`<div class="card" style="max-width:460px;margin:30px auto"><h2>Primeiro acesso</h2><p class="mute" style="margin:0">Crie o acesso master. Ele não aparece para os outros usuários e vê tudo o que acontece no sistema, para dar suporte.</p>
+  <form id="fMaster" class="row"><div class="f" style="flex-basis:100%"><label for="mLogin">Login do master</label><input id="mLogin" required autocomplete="username"></div><div class="f" style="flex-basis:100%"><label for="mSenha">Senha</label><input id="mSenha" type="password" minlength="4" required autocomplete="new-password"></div><div class="f" style="flex-basis:100%"><label for="mTel">Telefone para recuperar a senha</label><input id="mTel" inputmode="tel" required></div><button class="btn" style="flex-basis:100%">Criar acesso master</button></form></div>`;return}
+ const esq=S.esq;$('#app').innerHTML=`<div class="card" style="max-width:460px;margin:30px auto">${S.msg?`<div class="alert ${S.msgOk?'ok':'bad'}">${esc(S.msg)}</div>`:''}
+ ${!esq?`<h2>Entrar</h2><form id="fLogin" class="row"><div class="f" style="flex-basis:100%"><label for="lLogin">Login</label><input id="lLogin" required autocomplete="username"></div><div class="f" style="flex-basis:100%"><label for="lSenha">Senha</label><input id="lSenha" type="password" required autocomplete="current-password"></div><button class="btn" style="flex-basis:100%">Entrar</button></form><button class="btn sec" data-a="esqueci">Esqueci minha senha</button>
+  <p class="sample" style="margin:0">Logins de exemplo: ana (recepção), carla (enfermagem), paulo e fernanda (médicos), ricardo (farmácia), diretoria, maria (paciente), joao (família). Senha 1234.</p>`
+ :esq.passo===1?`<h2>Recuperar senha</h2><form id="fEsq1" class="row"><div class="f" style="flex-basis:100%"><label for="rLogin">Seu login</label><input id="rLogin" required></div><div class="f" style="flex-basis:100%"><label for="rTel">Telefone cadastrado</label><input id="rTel" inputmode="tel" required></div><button class="btn" style="flex-basis:100%">Mandar código</button></form><button class="btn sec" data-a="voltarLogin">Voltar</button>`
+ :`<h2>Criar nova senha</h2><div class="alert info">Código enviado por SMS para o telefone cadastrado. Na demonstração, o código é ${esc(esq.codigo)}.</div><form id="fEsq2" class="row"><div class="f" style="flex-basis:100%"><label for="rCod">Código</label><input id="rCod" inputmode="numeric" required></div><div class="f" style="flex-basis:100%"><label for="rNova">Nova senha</label><input id="rNova" type="password" minlength="4" required autocomplete="new-password"></div><button class="btn" style="flex-basis:100%">Salvar nova senha</button></form><button class="btn sec" data-a="voltarLogin">Voltar</button>`}</div>`}
+function topo(){const u=U();const m=u.master;document.querySelector('.who').innerHTML=`${m?`<label for="prof">Ver como</label><select id="prof">${PERFIS.map(x=>`<option value="${x.id}" ${x.id===S.perfil?'selected':''}>${esc(x.papel)}${x.hidden?'':' · '+esc(x.nome)}</option>`).join('')}</select>`:`<span>${esc(P().nome)} · ${esc(P().papel)}</span>`}<button class="btn sm sec" style="color:#fff;border-color:#3d63ad" data-a="trocarSenha">Trocar senha</button><button class="btn sm sec" style="color:#fff;border-color:#3d63ad" data-a="sair">Sair</button>`}
+function render(){if(!U()){telaLogin();save();return}topo();S.msg='';const p=P();let tab=location.hash.slice(1);if(!p.tabs.includes(tab))tab=p.tabs[0];
+ $('#nav').innerHTML=p.tabs.map(t=>`<a href="#${t}" class="${t===tab?'on':''}">${TABS[t]}</a>`).join('');
+ $('#app').innerHTML=`<p class="sample">Dados de exemplo para a apresentação. Cada login vê só o seu setor.</p>`+V[tab]();save()}
+
+/* ---------- ACTIONS ---------- */
+function novoAtend(pid){const a={id:uid('A'),pacienteId:pid,chegada:now(),status:'triagem',triagem:null,evolucoes:[],receitas:[],exames:[],atestados:[],leito:null,prescInt:[],checagens:[]};S.atendimentos.push(a);return a}
+const act={
+ abrirAtend:el=>{const ja=abertos().find(a=>a.pacienteId===el.dataset.id);if(ja){S.msg='Já está em atendimento.';return}novoAtend(el.dataset.id);S.busca=''},
+ pulseira:el=>docPulseira(at(el.dataset.id)),
+ sel:el=>{S.sel=el.dataset.id;S.rx=[];S.rxMed=''},
+ risco:el=>{S.selRisco=el.dataset.id},
+ rxDel:el=>{S.rx.splice(+el.dataset.id,1)},
+ rxFim:el=>{const a=at(el.dataset.id);const casa=S.rx.filter(i=>i.tipo!=='aplicar'),apl=S.rx.filter(i=>i.tipo==='aplicar');a.receitas.push({id:uid('R'),itens:casa,aplicar:apl.map(i=>({med:i.med,qtd:i.qtd,estoqueId:i.estoqueId})),por:assin(),em:now(),entregue:false});a.status='farmacia';S.rx=[];S.rxMed='';S.sel=null},
+ exame:el=>{const a=at(el.dataset.id);a.exames.push({id:uid('X'),nome:el.dataset.x,status:'pedido',resultado:'',pedidoPor:P().nome,em:now()})},
+ internar:el=>{const a=at(el.dataset.id);const livre=S.leitos.find(l=>!S.atendimentos.some(x=>x.leito===l.id&&x.status==='internado'));a.evolucoes.push({texto:'Internação pedida.',por:assin(),em:now()});if(livre){a.leito=livre.id;a.status='internado';S.leitoSel=livre.id}else a.status='aguardando leito';a.prescInt=a.prescInt||[];a.checagens=a.checagens||[];S.sel=null;location.hash='internacao'},
+ vincular:el=>{const a=at(el.dataset.id);const livre=S.leitos.find(l=>!S.atendimentos.some(x=>x.leito===l.id&&x.status==='internado'));if(livre){a.leito=livre.id;a.status='internado';S.leitoSel=livre.id}},
+ alta:el=>{const a=at(el.dataset.id);a.status='alta';a.saida=now();S.sel=null},
+ altaInt:el=>{const a=at(el.dataset.id);a.status='alta';a.saida=now();a.leito=null;S.leitoSel=null;docAlta(a)},
+ leito:el=>{S.leitoSel=el.dataset.id},
+ checar:el=>chk(el,true),naoChecar:el=>chk(el,false),
+ aplicar:el=>{const a=at(el.dataset.id);const r=a.receitas.find(x=>x.id===el.dataset.r);const i=r.aplicar[+el.dataset.n];i.aplicado=now();i.por=P().nome;if(i.estoqueId)baixa(i.estoqueId,1,'Aplicado em '+pac(a.pacienteId).nome)},
+ entregar:el=>{const a=at(el.dataset.id);const r=a.receitas.find(x=>x.id===el.dataset.r);r.entregue=true;r.entreguePor=assin();const d0=new Date();d0.setHours(0,0,0,0);
+  for(const i of r.itens){if(i.estoqueId)baixa(i.estoqueId,i.horarios.length*i.dias,'Entregue para '+pac(a.pacienteId).nome);
+   for(let d=0;d<Math.min(i.dias,30);d++)for(const h of i.horarios){const [hh,mm]=h.split(':').map(Number);const when=d0.getTime()+d*D+hh*H+(mm||0)*60e3;if(when>now()-H)S.doses.push({id:uid('D'),pacienteId:a.pacienteId,med:i.med,qtd:i.qtd,em:when,status:null})}}
+  a.status='alta';a.saida=now();docReceita(a,r)},
+ imprimirRx:el=>{const a=at(el.dataset.id);docReceita(a,a.receitas.find(x=>x.id===el.dataset.r))},
+ tomei:el=>{const d=S.doses.find(x=>x.id===el.dataset.id);d.status='tomei';d.marcadoEm=now()},
+ naotomei:el=>{const d=S.doses.find(x=>x.id===el.dataset.id);d.status='nao';d.marcadoEm=now()},
+ reset:()=>{const pf=S.perfil,us=S.users,se=S.sessao,lg=S.log;S=seed();S.perfil=pf;S.users=us;S.sessao=se;S.log=lg;logA('Voltou aos dados de exemplo')},
+ reimp:el=>{const a=at(el.dataset.id);const x=a.atestados.find(y=>y.id===el.dataset.x);x.vias=(x.vias||1)+1;docAtestado(a,x)},
+ esqueci:()=>{S.esq={passo:1}},voltarLogin:()=>{S.esq=null},
+ sair:()=>{logA('Saiu do sistema');S.sessao=null;S.esq=null},
+ trocarSenha:()=>{modal(`<h2>Trocar minha senha</h2><form id="fTroca" class="row"><div class="f" style="flex-basis:100%"><label for="tAtual">Senha atual</label><input id="tAtual" type="password" required autocomplete="current-password"></div><div class="f" style="flex-basis:100%"><label for="tNova">Nova senha</label><input id="tNova" type="password" minlength="4" required autocomplete="new-password"></div><button class="btn" style="flex-basis:100%">Salvar</button></form><div id="tMsg"></div>`);return 'keep'},
+ resetSenha:el=>{const u=S.users.find(x=>x.login===el.dataset.id);u.senha=hash('1234');logA('Senha de '+u.login+' zerada pelo master')},
+ fechar:()=>{$('#modal').classList.remove('open');return 'keep'}
+};
+function chk(el,feito){const a=at(el.dataset.id);const d0=new Date();d0.setHours(0,0,0,0);const pi=a.prescInt.find(x=>x.id===el.dataset.p);a.checagens.push({pi:pi.id,h:el.dataset.h,dia:d0.getTime(),feito,por:P().nome,em:now()});if(feito&&pi.estoqueId)baixa(pi.estoqueId,1,'Aplicado em '+pac(a.pacienteId).nome+' (internação)')}
+
+const NOMES={abrirAtend:'Abriu atendimento',rxFim:'Assinou receita',exame:'Pediu exame',internar:'Internou paciente',alta:'Deu alta',altaInt:'Deu alta da internação',checar:'Checou dose aplicada',naoChecar:'Marcou dose não aplicada',aplicar:'Aplicou remédio',entregar:'Entregou remédios',tomei:'Paciente marcou Tomei',naotomei:'Paciente marcou Não tomei',reimp:'Imprimiu 2ª via de atestado'};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();if(NOMES[el.dataset.a])logA(NOMES[el.dataset.a]+(el.dataset.x?' · '+el.dataset.x:''));const r=act[el.dataset.a]?.(el);if(r!=='keep')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('open')});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open')});
+document.addEventListener('change',e=>{if(e.target.id!=='prof')return;S.perfil=e.target.value;S.sel=null;S.rx=[];S.rxMed='';location.hash=P().tabs[0];render()});
+addEventListener('hashchange',render);
+document.addEventListener('input',e=>{if(e.target.id==='rMed'){S.rxMed=e.target.value;const hit=alergiaHit(pac((abertos().find(a=>a.id===S.sel)||abertos().filter(a=>a.status==='medico').sort((x,y)=>RISCOS.findIndex(r=>r.k===x.triagem.risco)-RISCOS.findIndex(r=>r.k===y.triagem.risco)||x.chegada-y.chegada)[0])?.pacienteId)||{alergias:[]},S.rxMed);const box=document.getElementById('rxAlert');e.target.style.borderColor=hit?'var(--bad)':'';const btn=e.target.form.querySelector('button.btn:not([type=button])');if(btn)btn.disabled=!!hit;if(hit&&!box){e.target.form.insertAdjacentHTML('beforeend',`<div id="rxAlert" class="alert bad" role="alert" style="flex-basis:100%;order:9">Paciente alérgico a ${esc(hit)}. O remédio não entra na receita. Troque o remédio.</div>`)}else if(!hit&&box)box.remove();else if(hit&&box)box.textContent=`Paciente alérgico a ${hit}. O remédio não entra na receita. Troque o remédio.`}});
+
+const curMed=()=>{const fila=abertos().filter(a=>a.status==='medico').sort((x,y)=>RISCOS.findIndex(r=>r.k===x.triagem.risco)-RISCOS.findIndex(r=>r.k===y.triagem.risco)||x.chegada-y.chegada);return fila.find(x=>x.id===S.sel)||fila[0]};
+const curTri=()=>{const fila=abertos().filter(a=>a.status==='triagem');return fila.find(x=>x.id===S.sel)||fila[0]};
+const v=id=>document.getElementById(id).value.trim();
+const FN={fCad:'Cadastrou paciente',fTri:'Fez triagem',fEvo:'Anotou consulta',fAt:'Emitiu atestado',fEnt:'Deu entrada no estoque',fPi:'Prescreveu na internação',res:'Lançou resultado de exame'};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(U()&&FN[f.id||f.dataset.f])logA(FN[f.id||f.dataset.f]);
+ if(f.id==='fMaster'){S.users.push({login:v('mLogin').toLowerCase(),perfil:'master',tel:v('mTel'),senha:hash(v('mSenha')),master:true});S.msg='Acesso master criado. Agora entre com ele.';S.msgOk=true;render();return}
+ if(f.id==='fLogin'){const u=S.users.find(x=>x.login===v('lLogin').toLowerCase());if(u&&u.senha===hash(document.getElementById('lSenha').value)){S.sessao=u.login;u.ultimo=now();S.perfil=u.perfil;logA('Entrou no sistema');location.hash=P().tabs[0]}else{S.msg='Login ou senha errados.';S.msgOk=false}render();return}
+ if(f.id==='fEsq1'){const u=S.users.find(x=>x.login===v('rLogin').toLowerCase());const tel=s=>s.replace(/\D/g,'');if(u&&tel(u.tel)===tel(v('rTel'))){S.esq={passo:2,login:u.login,codigo:String(Math.floor(100000+Math.random()*900000))}}else{S.msg='Login ou telefone não conferem. Peça ajuda ao suporte.';S.msgOk=false}render();return}
+ if(f.id==='fEsq2'){const u=S.users.find(x=>x.login===S.esq.login);if(v('rCod')===S.esq.codigo){u.senha=hash(document.getElementById('rNova').value);S.esq=null;S.msg='Senha trocada. Entre com a nova senha.';S.msgOk=true;S.log.unshift({em:now(),por:u.login,t:'Recuperou a senha pelo código'})}else{S.msg='Código errado.';S.msgOk=false}render();return}
+ if(f.id==='fTroca'){const u=U();if(u.senha!==hash(document.getElementById('tAtual').value)){document.getElementById('tMsg').innerHTML='<div class="alert bad">Senha atual errada.</div>';return}u.senha=hash(document.getElementById('tNova').value);logA('Trocou a própria senha');$('#modal').classList.remove('open');render();return}
+ if(f.id==='fBusca')S.busca=v('busca');
+ if(f.id==='fCad'){const p={id:uid('P'),nome:v('cNome'),nasc:v('cNasc'),cpf:v('cCpf'),sus:v('cSus')||'—',tel:v('cTel'),familiar:v('cFam'),famTel:v('cFamTel'),alergias:[],cronicas:'',cirurgias:'',controlados:''};S.pacientes.push(p);novoAtend(p.id)}
+ if(f.id==='fTri'){const a=curTri();const p=pac(a.pacienteId);p.alergias=v('tAl').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);p.cronicas=v('tCr');p.cirurgias=v('tCi');p.controlados=v('tCo');a.triagem={pa:v('tPa'),glic:v('tGl'),temp:v('tTe'),queixa:v('tQx'),risco:S.selRisco||'amarelo',por:assin(),em:now()};a.status='medico';S.sel=null;S.selRisco=null}
+ if(f.id==='fEvo'){const t=v('eTx');if(t)curMed().evolucoes.push({texto:t,por:assin(),em:now()})}
+ if(f.id==='fRx'){const a=curMed();const med=v('rMed');if(!med||alergiaHit(pac(a.pacienteId),med))return;const e2=estoqueDe(med);S.rx=S.rx||[];S.rx.push({med,qtd:v('rQtd'),horarios:v('rHor').split(',').map(s=>s.trim()).filter(Boolean),dias:+v('rDias')||1,tipo:v('rTipo'),estoqueId:e2?.id});S.rxMed=''}
+ if(f.id==='fAt'){const a=curMed();const x={id:uid('T'),codigo:'AT-'+Math.random().toString(36).slice(2,8).toUpperCase(),dias:Math.max(1,+v('aDias')||1),cid:v('aCid'),emitidoEm:now(),por:assin(),vias:1};a.atestados.push(x);render();docAtestado(a,x);return}
+ if(f.dataset.f==='res'){const a=at(f.dataset.a2);const x=a.exames.find(y=>y.id===f.dataset.x);x.resultado=f.r.value.trim();x.status='pronto';x.prontoEm=now()}
+ if(f.id==='fEnt'){const e2=S.estoque.find(x=>x.id===v('eIt'));const q=+v('eQt');e2.qtd+=q;if(v('eLo'))e2.lote=v('eLo');if(v('eVa'))e2.val=v('eVa');S.movEstoque.unshift({em:now(),item:e2.nome,qtd:q,motivo:'Entrada de estoque',por:assin()})}
+ if(f.id==='fPi'){const a=at(f.dataset.id);const med=v('piMed');if(alergiaHit(pac(a.pacienteId),med)){S.msg='alergia';}else{const e2=estoqueDe(med);a.prescInt.push({id:uid('PI'),med,via:v('piVia'),horarios:v('piHor').split(',').map(s=>s.trim()).filter(Boolean),estoqueId:e2?.id});a.evolucoes.push({texto:'Prescrito '+med+' '+v('piVia')+' às '+v('piHor')+'.',por:assin(),em:now()})}}
+ render()});
+
+render();
+}
+</script>
+</body>
+</html>
