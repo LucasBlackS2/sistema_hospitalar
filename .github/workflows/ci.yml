@@ -17,6 +17,12 @@ jobs:
           cache: maven
       - name: Compilar e testar o back-end
         run: mvn -B -f backend/pom.xml verify
+      - name: Guardar o servidor pronto (.jar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: prontuario-backend
+          path: backend/target/prontuario-unico-0.1.0.jar
+          retention-days: 7
 
   web:
     runs-on: ubuntu-latest
