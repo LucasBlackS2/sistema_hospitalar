@@ -1,0 +1,6 @@
+backend/target/
+backend/dados/
+node_modules/
+dist/
+.expo/
+*.log
